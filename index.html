@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa animado do seu passeio | Viajandoceuafora</title>
+<meta name="description" content="Um vídeo curto que mostra no mapa de onde sai o seu passeio, por onde passa, o que levar e o que não pode.">
+<meta name="theme-color" content="#092D40">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Viajandoceuafora">
+<meta property="og:title" content="Mapa animado do seu passeio">
+<meta property="og:description" content="Um vídeo curto que mostra no mapa de onde sai o seu passeio, por onde passa, o que levar e o que não pode.">
+<meta property="og:url" content="https://viajandoceuafora.github.io/">
+<meta property="og:image" content="https://viajandoceuafora.github.io/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Escuna desenhada e trecho de um mapa animado de passeio em Paraty">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="montserrat-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lora-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(montserrat-600.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(montserrat-700.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400;font-display:swap;src:url(lora-400.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:600;font-display:swap;src:url(lora-600.woff2) format("woff2")}
+:root{--oceano:#092D40;--turquesa:#00AFC1;--areia:#F1E8D6;--coral:#F78B65;--texto:#2b4757;--fio:#cfd8dc;--fio-escuro:#365567;--lado:clamp(22px,5vw,64px);--titulo:Montserrat,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--texto);font:400 1.125rem/1.6 Lora,Georgia,serif}
+h1,h2,h3,p,dl,dd,figure,ul,ol{margin:0;padding:0}
+h1,h2,h3{font-family:var(--titulo);font-weight:700;color:var(--oceano);letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(1.75rem,1.45rem + 1.4vw,2.6rem);line-height:1.14}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--turquesa);outline-offset:4px}
+.miolo{max-width:1160px;margin-inline:auto;padding-inline:var(--lado)}
+.bloco{padding-block:clamp(60px,8vw,112px)}
+.escuro{background:var(--oceano);color:#dfe7ea}
+.escuro h1,.escuro h2,.escuro h3{color:#fff}
+.areia{background:var(--areia)}
+
+.topo .miolo{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+.topo img{display:block;width:158px;height:auto;margin-left:-14px}
+.topo a{font:600 .9375rem/1.3 var(--titulo);color:var(--oceano)}
+
+.botao{display:inline-block;font:700 1.0625rem/1.25 var(--titulo);text-decoration:none;padding:17px 26px;border-radius:4px;background:var(--coral);color:var(--oceano)}
+.botao:hover{background:#ffa282}
+.botao.vazado{background:none;color:#fff;box-shadow:inset 0 0 0 2px #7f98a4}
+.botao.vazado:hover{box-shadow:inset 0 0 0 2px #fff}
+.acoes{display:flex;flex-wrap:wrap;gap:14px}
+
+.abertura .miolo{display:grid;gap:48px;padding-block:48px 64px}
+h1{font-size:clamp(2.15rem,1.35rem + 3.5vw,4rem);line-height:1.08;letter-spacing:-.03em}
+.abertura .fala p{margin-top:22px;max-width:34em;font-size:1.1875rem}
+.abertura .acoes{margin-top:30px}
+.abertura .fala .nota{font-size:1.0625rem;margin-top:22px}
+
+/* celular com o vídeo */
+.tela{position:relative;aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#051c28;border:8px solid #051c28;box-shadow:0 0 0 1px #5c7785}
+.tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:22px}
+.tocar{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}
+.tocar span{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;background:var(--oceano);color:#fff;font:600 1rem/1 var(--titulo);padding:14px 20px 14px 17px;border-radius:99px}
+.tocar:hover span{background:#114761}
+.tocar svg{width:15px;height:15px;fill:var(--coral)}
+.tocando .tocar{display:none}
+.tocar:focus-visible{outline-offset:-8px;border-radius:22px}
+figcaption{margin-top:16px;font-size:1rem;line-height:1.5}
+figcaption strong{display:block;font:700 1.125rem/1.35 var(--titulo);color:var(--oceano)}
+.escuro figcaption strong{color:#fff}
+.destaque{width:min(100%,292px);justify-self:center}
+
+/* perguntas que o vídeo responde */
+.responde .miolo,.passos-bloco .miolo{display:grid;gap:36px}
+.responde .apoio{margin-top:18px;max-width:30em}
+.dupla div{display:grid;gap:4px;padding:22px 0;border-top:1px solid var(--fio)}
+.dupla div:last-child{border-bottom:1px solid var(--fio)}
+.dupla dt{font:700 1.4375rem/1.25 var(--titulo);letter-spacing:-.015em;color:var(--oceano)}
+
+.exemplos .intro{max-width:36em;margin-top:18px}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:min(66vw,250px);gap:24px;overflow-x:auto;scroll-snap-type:x proximity;margin:36px calc(var(--lado)*-1) 0;padding:2px var(--lado) 14px;scroll-padding-left:var(--lado)}
+.fila figure{scroll-snap-align:start}
+
+.passos{list-style:none}
+.passos li{position:relative;padding:0 0 34px 66px}
+.passos li:last-child{padding-bottom:0}
+.passos li:not(:last-child)::before{content:"";position:absolute;left:19px;top:50px;bottom:8px;border-left:4px dotted var(--coral)}
+.passos b{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--oceano);color:#fff;display:grid;place-items:center;font:700 1.125rem/1 var(--titulo)}
+.passos li:first-child b{background:var(--turquesa);color:var(--oceano)}
+.passos li:last-child b{background:var(--coral);color:var(--oceano)}
+.passos h3{font-size:1.25rem;line-height:1.35;padding-top:7px}
+.passos p{margin-top:6px;max-width:32em}
+
+.preco{scroll-margin-top:0}
+.preco .miolo{display:grid;gap:52px}
+.valor{font:700 clamp(3.9rem,3rem + 4vw,6.25rem)/1 var(--titulo);letter-spacing:-.045em;color:var(--coral);white-space:nowrap;margin:26px 0 20px}
+.preco .lado p+p{margin-top:12px}
+.preco .lado p{max-width:28em}
+.preco .botao{margin-top:28px}
+.lista{list-style:none}
+.lista li{padding:15px 0;border-top:1px solid var(--fio-escuro)}
+.lista h3+ul{margin-top:18px}
+.lista strong{color:#fff;font-weight:600}
+.plano{font-size:1.5rem;margin-top:26px}
+.plano+.valor{margin-top:8px}
+.completo{display:grid;gap:22px;padding-top:44px;border-top:2px solid var(--turquesa)}
+.completo .plano{margin-top:0}
+.completo .lista{margin-top:16px}
+.menor{font-size:clamp(2.9rem,2.4rem + 2vw,4.25rem);margin-bottom:0}
+.obs{margin-top:14px;font-size:1rem;max-width:36em}
+.inclui h3{font-size:1.25rem;margin-bottom:18px}
+
+.detalhes .miolo{display:grid;gap:56px}
+.detalhes h2{font-size:clamp(1.5rem,1.35rem + .7vw,1.9rem)}
+.extras{width:100%;border-collapse:collapse;margin-top:20px}
+.extras th,.extras td{text-align:left;padding:15px 0;border-top:1px solid var(--fio);font-weight:400;vertical-align:top}
+.extras td{text-align:right;white-space:nowrap;padding-left:18px;color:var(--oceano);font:600 1.0625rem/1.7 var(--titulo)}
+.fora{margin-top:20px;padding-left:1.15em}
+.fora li{padding:6px 0}
+
+.quem .miolo{display:grid;gap:28px}
+.quem img{display:block;width:150px;height:auto;border-radius:4px}
+.quem p{margin-top:16px;max-width:36em}
+
+.perguntas{margin-top:30px;border-bottom:1px solid var(--fio)}
+details{border-top:1px solid var(--fio)}
+summary{cursor:pointer;font:600 1.125rem/1.4 var(--titulo);color:var(--oceano);padding:20px 44px 20px 0;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before,summary::after{content:"";position:absolute;right:6px;top:32px;width:16px;height:2px;background:var(--oceano)}
+summary::after{transform:rotate(90deg)}
+details[open] summary::after{display:none}
+details p{padding:0 0 24px;max-width:38em}
+
+.contato p{max-width:34em;margin:18px 0 30px}
+.contato .diretos{margin:30px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.diretos a{display:inline-block;padding:7px 0}
+.creditos{font-size:.9375rem;line-height:1.55;padding-block:26px 34px}
+
+@media (max-width:480px){.botao{width:100%;text-align:center}}
+@media (min-width:860px){
+ .topo img{width:184px;margin-left:-16px}
+ .abertura .miolo{grid-template-columns:minmax(0,1fr) 300px;column-gap:clamp(56px,8vw,120px);align-items:center;padding-block:72px 80px}
+ .destaque{width:300px}
+ .responde .miolo,.passos-bloco .miolo{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:88px}
+ .dupla div{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:baseline;padding:26px 0}
+ .dupla dt{font-size:1.625rem}
+ .fila{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;overflow:visible;margin:40px 0 0;padding:0}
+ .preco .miolo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:88px;align-items:start}
+ .completo{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:88px}
+ .detalhes .miolo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:88px}
+ .quem .miolo{grid-template-columns:210px minmax(0,1fr);gap:64px;align-items:center}
+ .quem img{width:210px}
+ .faq .miolo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:64px}
+ .perguntas{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.botao svg,.fixo svg{width:1.2em;height:1.2em;fill:currentColor;vertical-align:-.22em;margin-right:.5em}
+.fixo{display:none}
+@media (max-width:760px){.fixo{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:9;text-align:center;font:700 1.0625rem/1.25 var(--titulo);text-decoration:none;padding:17px 20px;border-radius:4px;background:var(--coral);color:var(--oceano);box-shadow:0 8px 26px rgba(4,25,38,.4)}body{padding-bottom:78px}}
+.cena{margin:0}.cena img{width:100%;height:auto;display:block;border-radius:22px}.cena figcaption{margin-top:14px}
+@media (max-width:760px){.abertura .miolo{display:flex;flex-direction:column;gap:22px;padding-block:30px 40px}.abertura .fala{display:contents}.abertura h1{order:0}.abertura .video{order:1;width:min(62vw,250px);margin-inline:auto}.abertura .fala p{order:2;margin-top:0}.abertura .fala .acoes{order:3;margin-top:0}.abertura .fala .nota{order:4;margin-top:0}.fixo{transform:translateY(140%);transition:transform .25s}.fixo.on{transform:none}}
+@media (prefers-reduced-motion:reduce){.fixo{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topo"><div class="miolo">
+  <img src="logo.webp" alt="Viajandoceuafora" width="500" height="150">
+  <a href="#preco">Ver o preço</a>
+ </div></div>
+ <div class="abertura escuro"><div class="miolo">
+  <div class="fala">
+   <h1>Seu cliente chega sabendo como é o passeio</h1>
+   <p>Em 30 segundos, ele vê de onde sai, por onde passa e o que levar. Você manda no WhatsApp, e ele já se imagina lá.</p>
+   <div class="acoes"><a class="botao" href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Quero ver minha prévia grátis</a><a class="botao vazado" href="https://ig.me/m/viajandoceuafora" target="_blank" rel="noopener">Chamar no Instagram</a></div>
+   <p class="nota">A prévia é grátis e sem compromisso. O vídeo de 30 segundos sai por R$&nbsp;99,90 para os 5 primeiros clientes.</p>
+  </div>
+  <figure class="video destaque"><div class="tela"><video src="exemplo-web.mp4" poster="capa.jpg" preload="none" playsinline></video><button class="tocar" type="button" aria-label="Assistir ao exemplo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l18 10L4 22z"/></svg>Assistir</span></button></div><figcaption><strong>Passeio de escuna em Paraty</strong>Exemplo em estilo de prévia, 15 segundos, com som. Mapa e imagens ilustrativos.</figcaption></figure>
+ </div></div>
+</header>
+
+<main>
+<section class="bloco responde"><div class="miolo">
+ <div>
+  <h2>As dúvidas de sempre, respondidas em um vídeo</h2>
+  <p class="apoio">Você usa no Instagram, no WhatsApp e no site da empresa. O conteúdo é o do seu passeio, conferido por você antes de o vídeo ser feito.</p>
+ </div>
+ <dl class="dupla">
+  <div><dt>De onde sai?</dt><dd>O ponto de saída aparece marcado no mapa.</dd></div>
+  <div><dt>Por onde passa?</dt><dd>O trajeto é desenhado com até 5 paradas.</dd></div>
+  <div><dt>O que levar?</dt><dd>A lista que você já passa para os seus clientes.</dd></div>
+  <div><dt>O que não pode?</dt><dd>As regras do passeio, ditas antes da reserva.</dd></div>
+ </dl>
+</div></section>
+
+<section class="bloco areia exemplos"><div class="miolo">
+ <div>
+  <h2>O que o seu cliente vai ver</h2>
+  <p class="intro">Este é um exemplo feito por nós, com um passeio de escuna em Paraty. No seu, entram o seu roteiro, as suas regras e a sua marca.</p>
+ </div>
+ <div class="fila" tabindex="0" role="group" aria-label="Quatro cenas do vídeo de exemplo">
+  <figure class="cena"><img src="capa.jpg" alt="Escuna desenhada com o nome da empresa no casco" width="720" height="1280" loading="lazy"><figcaption><strong>Sua empresa em cena</strong>O seu barco, buggy ou jipe, com o seu nome desde o começo.</figcaption></figure>
+  <figure class="cena"><img src="rota.webp" alt="Mapa com o barco e o trajeto a partir do cais" width="540" height="960" loading="lazy"><figcaption><strong>O caminho no mapa</strong>A saída, a rota e o seu horário.</figcaption></figure>
+  <figure class="cena"><img src="praia.webp" alt="Barco ancorado perto da areia, visto de cima" width="540" height="960" loading="lazy"><figcaption><strong>O lugar que dá vontade</strong>As principais paradas ganham cena, com as suas regras em forma de dica.</figcaption></figure>
+  <figure class="cena"><img src="marca.webp" alt="Cena final com a escuna no pôr do sol" width="540" height="960" loading="lazy"><figcaption><strong>A sua marca no fim</strong>O turista salva, manda no grupo e sabe com quem reservar.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="bloco passos-bloco"><div class="miolo">
+ <h2>Você só paga depois de aprovar o roteiro</h2>
+ <ol class="passos">
+  <li><b aria-hidden="true">1</b><h3>Você vê uma prévia grátis</h3><p>A gente pesquisa o seu passeio e mostra como ele fica. Sem compromisso.</p></li>
+  <li><b aria-hidden="true">2</b><h3>Você só confere o roteiro</h3><p>Corrige o que mudou, completa o que faltou e manda a sua logo.</p></li>
+  <li><b aria-hidden="true">3</b><h3>Você aprova e faz o Pix</h3><p>Se o roteiro não servir, a gente para ali e você não deve nada.</p></li>
+  <li><b aria-hidden="true">4</b><h3>O vídeo chega pronto</h3><p>O prazo é combinado com você antes do pagamento, e os ajustes estão incluídos.</p></li>
+ </ol>
+</div></section>
+
+<section class="bloco escuro preco" id="preco"><div class="miolo">
+ <div class="lado">
+  <h2>Escolha como você quer o vídeo</h2>
+  <h3 class="plano">Só o vídeo</h3>
+  <p class="valor">R$&nbsp;99,90</p>
+  <p>Um vídeo de 30 segundos com a marca da sua empresa. Pix na aprovação do roteiro e prazo combinado antes do pagamento.</p>
+  <p>É o valor de lançamento, para os 5 primeiros clientes. Estamos começando este serviço e queremos os primeiros casos.</p>
+  <a class="botao" href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Quero ver minha prévia grátis</a>
+ </div>
+ <div class="inclui">
+  <h3>O que vem em “Só o vídeo”</h3>
+  <ul class="lista">
+   <li><strong>1 vídeo vertical (9:16) em MP4</strong>, com cerca de 30 segundos</li>
+   <li><strong>Até 5 paradas</strong> no mapa</li>
+   <li><strong>Narração com voz de IA</strong>, legenda e trilha</li>
+   <li><strong>A marca da sua empresa</strong> no final</li>
+   <li><strong>Ajustes incluídos</strong>, sem cobrar a mais</li>
+   <li><strong>Uso por 12 meses</strong> no seu Instagram, WhatsApp e site</li>
+  </ul>
+ </div>
+ <div class="completo">
+  <div><h3 class="plano">Pacote completo</h3><p class="valor menor">R$&nbsp;149,90</p></div>
+  <div>
+   <p>Tudo de “Só o vídeo”, com duas diferenças:</p>
+   <ul class="lista">
+    <li><strong>Voz do Felipe na narração</strong>, em versão digital feita por IA</li>
+    <li><strong>Um carrossel do seu passeio no @viajandoceuafora</strong>, com a sua arroba e o seu contato. As artes ficam com você</li>
+   </ul>
+   <p class="obs">O carrossel sai como parceria identificada, em um perfil em crescimento (cerca de 440 seguidores).</p>
+   <a class="botao" href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Quero ver minha prévia grátis</a>
+  </div>
+ </div>
+</div></section>
+
+<section class="bloco detalhes"><div class="miolo">
+ <div>
+  <h2>Extras, se você quiser</h2>
+  <table class="extras">
+   <tr><th scope="row"><strong>No tamanho do feed</strong><br>Uma versão a mais, no formato de post.</th><td>+ R$&nbsp;29,90</td></tr>
+   <tr><th scope="row"><strong>Livre para a sua voz</strong><br>Uma versão a mais, sem narração, para você gravar por cima.</th><td>+ R$&nbsp;19,90</td></tr>
+  </table>
+ </div>
+ <div>
+  <h2>O que não está incluído</h2>
+  <ul class="fora">
+   <li>Gravação no local do passeio.</li>
+   <li>Promessa de alcance ou de vendas. O vídeo explica o passeio; a reserva continua com você.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="bloco areia quem"><div class="miolo">
+ <img src="casal.jpg" alt="Isa e Felipe, em foto da viagem ao Peru" width="222" height="296">
+ <div>
+  <h2>Quem faz</h2>
+  <p>Somos o Felipe e a Isa, um casal de São Paulo. No @viajandoceuafora a gente mostra viagens com dicas reais de custo, época e o que vale a pena.</p>
+  <p>O mapa animado nasceu no nosso perfil. Agora estamos começando a fazer para empresas de passeio, e você fala direto com a gente.</p>
+ </div>
+</div></section>
+
+<section class="bloco faq"><div class="miolo">
+ <h2>Perguntas comuns</h2>
+ <div class="perguntas">
+  <details><summary>Por que o valor é esse?</summary><p>Estamos começando este serviço e queremos os primeiros casos. O valor vale para os 5 primeiros clientes e o pacote é enxuto: um vídeo, até 5 paradas e os ajustes.</p></details>
+  <details><summary>Preciso mandar foto ou vídeo do passeio?</summary><p>Não. O vídeo é todo desenhado. A gente busca as informações no seu site, você confere e manda a sua logo.</p></details>
+  <details><summary>E se o meu passeio tiver mais de 5 paradas?</summary><p>Mande a lista e a gente vê junto. Em 30 segundos, mostrar as principais costuma ficar mais claro do que mostrar todas.</p></details>
+  <details><summary>De quem é a voz?</summary><p>É uma voz de inteligência artificial, em português do Brasil. No pacote completo, é a voz do Felipe em versão digital, também feita por IA.</p></details>
+  <details><summary>O roteiro muda com a maré ou com o tempo. Dá para mostrar?</summary><p>Dá. O vídeo pode dizer que a ordem das paradas muda conforme a maré, o vento ou a segurança. É melhor o turista saber antes.</p></details>
+  <details><summary>Quem confere os horários, os preços e as regras?</summary><p>A gente pesquisa no seu site e nas suas redes, e você confere tudo no roteiro antes de o vídeo ser finalizado.</p></details>
+  <details><summary>O vídeo leva algum crédito além da minha marca?</summary><p>Sim, um crédito pequeno das fontes do mapa. É uma exigência de quem fornece os dados.</p></details>
+  <details><summary>Vocês vão usar o meu vídeo no portfólio?</summary><p>Só se você quiser. Um depoimento verdadeiro também ajuda muito. Os dois são opcionais.</p></details>
+  <details><summary>E se eu não gostar do roteiro?</summary><p>Você pede mudanças antes de pagar. Se mesmo assim não servir, a gente para ali e você não deve nada.</p></details>
+ </div>
+</div></section>
+
+<section class="bloco escuro contato"><div class="miolo">
+ <h2>Conte como é o seu passeio</h2>
+ <p>Escreva com o nome do passeio. O resto a gente pesquisa e você confere.</p>
+ <div class="acoes"><a class="botao" href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Quero ver minha prévia grátis</a><a class="botao vazado" href="https://ig.me/m/viajandoceuafora" target="_blank" rel="noopener">Chamar no Instagram</a></div>
+ <p class="diretos"><a href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener">(19) 99114-1364</a><br><a href="https://www.instagram.com/viajandoceuafora/" target="_blank" rel="noopener">@viajandoceuafora</a></p>
+</div></section>
+</main>
+
+<footer class="miolo creditos">Mapas dos exemplos: © OpenStreetMap (<a href="https://www.openstreetmap.org/copyright" rel="noopener">openstreetmap.org/copyright</a>), Wikidata, Wikipédia e GSHHG. Mapas e imagens ilustrativos.</footer>
+
+<a class="fixo" href="https://wa.me/5519991141364?text=Oi%2C%20Felipe%21%20Quero%20ver%20uma%20pr%C3%A9via%20do%20meu%20passeio.%20O%20nome%20dele%20%C3%A9%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Quero ver minha prévia grátis</a>
+<script>
+document.querySelectorAll('.tela').forEach(function(t){
+  var v=t.querySelector('video'),b=t.querySelector('.tocar');
+  b.addEventListener('click',function(){
+    document.querySelectorAll('video').forEach(function(o){if(o!==v)o.pause()});
+    t.classList.add('tocando');v.controls=true;v.play();v.focus();
+  });
+  v.addEventListener('ended',function(){t.classList.remove('tocando');v.controls=false;v.load()});
+});
+</script>
+<script>(()=>{const f=document.querySelector('.fixo'),a=document.querySelector('.abertura');if(!f||!a)return;if(!('IntersectionObserver' in window)){f.classList.add('on');return}new IntersectionObserver(e=>f.classList.toggle('on',!e[0].isIntersecting)).observe(a)})()</script>
+</body>
+</html>
