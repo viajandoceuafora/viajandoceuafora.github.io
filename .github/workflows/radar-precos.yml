@@ -1,0 +1,52 @@
+# Busca os preços do Radar Céu Afora e atualiza só radar/dados. O histórico fica no branch radar-dados.
+# Tenta de hora em hora porque o GitHub pula agendamentos; se os preços têm menos de 150 minutos, sai sem fazer nada.
+name: Preços do radar
+on:
+  schedule:
+    - cron: "23 0-3,9-23 * * *" # 6h23 a 0h23 em Brasília
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: radar-precos
+  cancel-in-progress: false
+jobs:
+  precos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: ver
+        run: |
+          idade=$(python3 -c "import json,datetime as d;print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(json.load(open('radar/dados/SAO.json'))['em'])).total_seconds()/60))")
+          echo "Preços de $idade minutos atrás."
+          if [ -z "$TOKEN" ]; then echo "::notice::Falta o segredo TRAVELPAYOUTS_TOKEN."; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$idade" -ge 150 ]; then echo "rodar=sim" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.ver.outputs.rodar == 'sim'
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: radar-dados
+          path: guardado
+      - if: steps.ver.outputs.rodar == 'sim'
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - if: steps.ver.outputs.rodar == 'sim'
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+        run: python radar-fonte/aberta/coletar.py guardado
+      - if: steps.ver.outputs.rodar == 'sim'
+        run: |
+          python radar-fonte/aberta/publicar.py guardado novo
+          test "$(ls novo/dados | wc -l)" -ge 10
+          git config --global user.name radar
+          git config --global user.email radar@users.noreply.github.com
+          cd guardado && git add -A && { git diff --cached --quiet || { git commit -qm "Histórico" && git push -q; }; } && cd ..
+          cp novo/dados/*.json radar/dados/
+          git add radar/dados && git diff --cached --quiet && exit 0
+          git commit -qm "Preços do radar"
+          for _ in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+          exit 1

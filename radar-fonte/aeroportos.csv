@@ -1,0 +1,138 @@
+aeroporto,cidade_codigo,cidade,uf,lat,lon
+MAO,MAO,Manaus,AM,-3.04,-60.05
+BEL,BEL,Belém,PA,-1.38,-48.48
+MCP,MCP,Macapá,AP,0.05,-51.07
+BVB,BVB,Boa Vista,RR,2.84,-60.69
+PVH,PVH,Porto Velho,RO,-8.71,-63.9
+RBR,RBR,Rio Branco,AC,-9.87,-67.9
+CZS,CZS,Cruzeiro do Sul,AC,-7.6,-72.77
+PMW,PMW,Palmas,TO,-10.29,-48.36
+STM,STM,Santarém,PA,-2.42,-54.79
+MAB,MAB,Marabá,PA,-5.37,-49.14
+CKS,CKS,Carajás,PA,-6.12,-50.0
+ATM,ATM,Altamira,PA,-3.25,-52.25
+ITB,ITB,Itaituba,PA,-4.24,-56.0
+TBT,TBT,Tabatinga,AM,-4.26,-69.94
+TFF,TFF,Tefé,AM,-3.38,-64.72
+PIN,PIN,Parintins,AM,-2.67,-56.78
+SJL,SJL,São Gabriel da Cachoeira,AM,-0.15,-66.99
+LBR,LBR,Lábrea,AM,-7.28,-64.77
+ERN,ERN,Eirunepé,AM,-6.64,-69.88
+MBZ,MBZ,Maués,AM,-3.37,-57.72
+HUW,HUW,Humaitá,AM,-7.53,-63.07
+BVS,BVS,Breves,PA,-1.64,-50.44
+RDC,RDC,Redenção,PA,-8.03,-49.98
+JPR,JPR,Ji-Paraná,RO,-10.87,-61.85
+BVH,BVH,Vilhena,RO,-12.69,-60.1
+OAL,OAL,Cacoal,RO,-11.5,-61.45
+AUX,AUX,Araguaína,TO,-7.23,-48.24
+GRP,GRP,Gurupi,TO,-11.74,-49.13
+BSB,BSB,Brasília,DF,-15.87,-47.92
+GYN,GYN,Goiânia,GO,-16.63,-49.22
+CLV,CLV,Caldas Novas,GO,-17.73,-48.61
+RVD,RVD,Rio Verde,GO,-17.83,-50.96
+CGB,CGB,Cuiabá,MT,-15.65,-56.12
+OPS,OPS,Sinop,MT,-11.88,-55.59
+SMT,SMT,Sorriso,MT,-12.48,-55.67
+ROO,ROO,Rondonópolis,MT,-16.59,-54.72
+AFL,AFL,Alta Floresta,MT,-9.87,-56.1
+TGQ,TGQ,Tangará da Serra,MT,-14.66,-57.44
+BPG,BPG,Barra do Garças,MT,-15.86,-52.39
+CGR,CGR,Campo Grande,MS,-20.47,-54.67
+DOU,DOU,Dourados,MS,-22.2,-54.93
+CMG,CMG,Corumbá,MS,-19.01,-57.67
+BYO,BYO,Bonito,MS,-21.23,-56.46
+TJL,TJL,Três Lagoas,MS,-20.75,-51.68
+PMG,PMG,Ponta Porã,MS,-22.55,-55.7
+SSA,SSA,Salvador,BA,-12.91,-38.32
+BPS,BPS,Porto Seguro,BA,-16.44,-39.08
+IOS,IOS,Ilhéus,BA,-14.82,-39.03
+VDC,VDC,Vitória da Conquista,BA,-14.91,-40.91
+LEC,LEC,Lençóis,BA,-12.48,-41.28
+BRA,BRA,Barreiras,BA,-12.08,-45.01
+FEC,FEC,Feira de Santana,BA,-12.2,-38.91
+PAV,PAV,Paulo Afonso,BA,-9.4,-38.25
+TXF,TXF,Teixeira de Freitas,BA,-17.52,-39.67
+GNM,GNM,Guanambi,BA,-14.21,-42.75
+UNA,UNA,Una,BA,-15.36,-39.0
+AJU,AJU,Aracaju,SE,-10.98,-37.07
+MCZ,MCZ,Maceió,AL,-9.51,-35.79
+REC,REC,Recife,PE,-8.13,-34.92
+PNZ,PNZ,Petrolina,PE,-9.36,-40.57
+FEN,FEN,Fernando de Noronha,PE,-3.85,-32.42
+CAU,CAU,Caruaru,PE,-8.28,-36.01
+JPA,JPA,João Pessoa,PB,-7.15,-34.95
+CPV,CPV,Campina Grande,PB,-7.27,-35.9
+NAT,NAT,Natal,RN,-5.77,-35.37
+MVF,MVF,Mossoró,RN,-5.2,-37.36
+FOR,FOR,Fortaleza,CE,-3.78,-38.53
+JDO,JDO,Juazeiro do Norte,CE,-7.22,-39.27
+JJD,JJD,Jericoacoara,CE,-2.91,-40.36
+ARX,ARX,Aracati,CE,-4.57,-37.8
+QBX,QBX,Sobral,CE,-3.68,-40.34
+THE,THE,Teresina,PI,-5.06,-42.82
+PHB,PHB,Parnaíba,PI,-2.89,-41.73
+NSR,NSR,São Raimundo Nonato,PI,-9.08,-42.64
+SLZ,SLZ,São Luís,MA,-2.59,-44.23
+IMP,IMP,Imperatriz,MA,-5.53,-47.46
+BRB,BRB,Barreirinhas,MA,-2.76,-42.81
+VIX,VIX,Vitória,ES,-20.26,-40.29
+GIG,RIO,Rio de Janeiro,RJ,-22.81,-43.25
+SDU,RIO,Rio de Janeiro,RJ,-22.91,-43.16
+CFB,CFB,Cabo Frio,RJ,-22.92,-42.07
+CAW,CAW,Campos dos Goytacazes,RJ,-21.7,-41.3
+MEA,MEA,Macaé,RJ,-22.34,-41.77
+CNF,BHZ,Belo Horizonte,MG,-19.62,-43.97
+PLU,BHZ,Belo Horizonte,MG,-19.85,-43.95
+UDI,UDI,Uberlândia,MG,-18.88,-48.23
+UBA,UBA,Uberaba,MG,-19.76,-47.97
+MOC,MOC,Montes Claros,MG,-16.71,-43.82
+IPN,IPN,Ipatinga,MG,-19.47,-42.49
+GVR,GVR,Governador Valadares,MG,-18.9,-41.98
+IZA,IZA,Juiz de Fora,MG,-21.51,-43.17
+VAG,VAG,Varginha,MG,-21.59,-45.47
+POO,POO,Poços de Caldas,MG,-21.84,-46.57
+DIQ,DIQ,Divinópolis,MG,-20.18,-44.87
+AAX,AAX,Araxá,MG,-19.56,-46.96
+POJ,POJ,Patos de Minas,MG,-18.67,-46.49
+GRU,SAO,São Paulo,SP,-23.44,-46.47
+CGH,SAO,São Paulo,SP,-23.63,-46.66
+VCP,SAO,Campinas,SP,-23.01,-47.13
+RAO,RAO,Ribeirão Preto,SP,-21.14,-47.78
+SJP,SJP,São José do Rio Preto,SP,-20.82,-49.41
+PPB,PPB,Presidente Prudente,SP,-22.18,-51.42
+ARU,ARU,Araçatuba,SP,-21.14,-50.42
+MII,MII,Marília,SP,-22.2,-49.93
+JTC,JTC,Bauru,SP,-22.16,-49.07
+SJK,SJK,São José dos Campos,SP,-23.23,-45.86
+FRC,FRC,Franca,SP,-20.59,-47.38
+CWB,CWB,Curitiba,PR,-25.53,-49.18
+IGU,IGU,Foz do Iguaçu,PR,-25.6,-54.48
+LDB,LDB,Londrina,PR,-23.33,-51.13
+MGF,MGF,Maringá,PR,-23.48,-52.01
+CAC,CAC,Cascavel,PR,-25.0,-53.5
+PGZ,PGZ,Ponta Grossa,PR,-25.18,-50.14
+GPB,GPB,Guarapuava,PR,-25.39,-51.52
+PTO,PTO,Pato Branco,PR,-26.22,-52.69
+TOW,TOW,Toledo,PR,-24.69,-53.7
+UMU,UMU,Umuarama,PR,-23.8,-53.31
+FLN,FLN,Florianópolis,SC,-27.67,-48.55
+NVT,NVT,Navegantes,SC,-26.88,-48.65
+JOI,JOI,Joinville,SC,-26.22,-48.8
+XAP,XAP,Chapecó,SC,-27.13,-52.66
+JJG,JJG,Jaguaruna,SC,-28.68,-49.06
+EEA,EEA,Lages,SC,-27.63,-50.36
+CFC,CFC,Caçador,SC,-26.79,-50.94
+POA,POA,Porto Alegre,RS,-29.99,-51.17
+CXJ,CXJ,Caxias do Sul,RS,-29.2,-51.19
+PFB,PFB,Passo Fundo,RS,-28.24,-52.33
+PET,PET,Pelotas,RS,-31.72,-52.33
+RIA,RIA,Santa Maria,RS,-29.71,-53.69
+URG,URG,Uruguaiana,RS,-29.78,-57.04
+GEL,GEL,Santo Ângelo,RS,-28.28,-54.17
+SRA,SRA,Santa Rosa,RS,-27.91,-54.52
+ERM,ERM,Erechim,RS,-27.66,-52.27
+CEL,CEL,Canela,RS,-29.37,-50.83
+BGX,BGX,Bagé,RS,-31.39,-54.11
+RIG,RIG,Rio Grande,RS,-32.08,-52.16
+TSQ,TSQ,Torres,RS,-29.41,-49.81
