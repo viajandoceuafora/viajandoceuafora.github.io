@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aberta import promocoes, regras  # noqa: E402
+from aberta import exterior, promocoes, regras  # noqa: E402
 from nucleo import alvo, rede  # noqa: E402
 from nucleo.aeroportos import cidade_de  # noqa: E402
 from nucleo.arquivo import escrever  # noqa: E402
@@ -154,6 +154,11 @@ def main(pasta, saidas=None, baixar=rede.baixar, dormir=time.sleep, dizer=print)
         escrever(oportunidades, _json(novas))
         vivas = sum(regras.situacao(o, agora.date()) == "viva" for o in novas)
         dizer(f"{saida}: {vivas} oportunidades vivas, {len(novas) - vivas} passadas.")
+    if not saidas:
+        try:
+            exterior.coletar(pasta, token, agora, baixar, dormir, dizer)
+        except Exception as erro:  # o exterior é extra: não derruba o Brasil
+            dizer(f"::warning::Exterior: {type(erro).__name__}")
     dizer(f"{boas} saídas atualizadas, {baixar.feitas} chamadas.")
     return 0 if boas else 1
 

@@ -11,7 +11,7 @@ from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aberta import regras  # noqa: E402
+from aberta import exterior, regras  # noqa: E402
 from nucleo.aeroportos import cidades  # noqa: E402
 from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
 
@@ -110,6 +110,10 @@ def main(pasta, site):
         destino.write_text(texto, encoding="utf-8")
         feitas += 1
         print(f"{saida}: {len(texto) // 1024} KB, {len(dados['d'])} destinos, {len(dados['vivas'])} vivas, {len(dados['foi'])} passadas")
+    fora = exterior.montar(pasta)
+    if fora:
+        (Path(site) / "dados" / "EXT.json").write_text(_json(fora), encoding="utf-8")
+        print("Exterior:", ", ".join(f"{d} {x['op'][0][0]}" for d, x in fora["d"].items()))
     aqui = Path(__file__).resolve().parent / "site"
     if not aqui.exists():  # na cópia pública a página já está no ar: só os preços mudam
         return 0 if feitas else 1
