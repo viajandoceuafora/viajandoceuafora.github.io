@@ -18,6 +18,7 @@ from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
 LONGA = 8       # horas da decolagem ao pouso: não é oportunidade
 POR_GRUPO = 9   # preços por destino, mês e tipo de viagem
 PASSADAS = 150
+VALE = 3        # dias: preço visto há mais tempo não vai para o site; serve só para a régua
 
 
 def _horas(de, ate):
@@ -56,7 +57,7 @@ def montar(pasta, saida, hoje):
     historico = _ler(pasta / "historico" / f"{saida}.json", {})
     destinos, grupos = {}, {}
     for v in sorted(agora["opcoes"], key=lambda v: v[1]):
-        if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > 7:
+        if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > VALE:
             continue
         noites = (date.fromisoformat(v[3][:10]) - date.fromisoformat(v[2][:10])).days
         grupo = v[0], v[2][:7], 0 if noites <= 4 else 1 if noites <= 6 else 2

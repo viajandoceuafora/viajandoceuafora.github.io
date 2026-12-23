@@ -22,6 +22,7 @@ SAIDAS = {"GRU": "Guarulhos", "VCP": "Viracopos", "CGH": "Congonhas"}
 MESES, NOITES, IDADE, PISO = 10, (3, 35), 7, 500
 MINIMO = 5        # datas diferentes: menos que isso não vai para o site
 NO_SITE = 14
+VALE = 3          # dias: preço mais velho entra na mediana, mas não aparece
 
 
 def linha(i, hoje):
@@ -81,13 +82,14 @@ def montar(pasta):
     dados = json.loads(arquivo.read_text(encoding="utf-8"))
     hoje, d = date.fromisoformat(dados["em"][:10]), {}
     for destino, x in dados["d"].items():
-        op = [v for v in x["op"] if v[1][:10] > hoje.isoformat()]
-        if len(op) < MINIMO:
+        todas = [v for v in x["op"] if v[1][:10] > hoje.isoformat()]
+        op = [v for v in todas if (hoje - date.fromisoformat(v[6])).days <= VALE]
+        if len(todas) < MINIMO or not op:
             continue
         meses = {}
         for v in op:
             meses.setdefault(v[1][:7], v)  # já vêm do menor para o maior
         # vão as mais baratas e a melhor de cada mês: a barra do mês precisa abrir uma data
         vao = op[:NO_SITE] + [v for v in meses.values() if v not in op[:NO_SITE]]
-        d[destino] = {"op": sorted(vao), "md": round(median(v[0] for v in op)), "n": len(op), "mm": [(m, v[0]) for m, v in sorted(meses.items())]}
+        d[destino] = {"op": sorted(vao), "md": round(median(v[0] for v in todas)), "n": len(todas), "mm": [(m, v[0]) for m, v in sorted(meses.items())]}
     return {"em": dados["em"], "d": d}
