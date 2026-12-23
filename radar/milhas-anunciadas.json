@@ -1,0 +1,139 @@
+{
+ "fontes": [
+  {
+   "g": "Smiles",
+   "dia": "2026-12-20",
+   "site": "Passageiro de Primeira",
+   "link": "https://passageirodeprimeira.com/smiles-tem-passagens-aereas-a-partir-de-5-900-milhas-taxas/",
+   "t": [
+    [
+     "RIO",
+     "SJK",
+     5900
+    ],
+    [
+     "SAO",
+     "FLN",
+     7100
+    ],
+    [
+     "BSB",
+     "VIX",
+     8700
+    ],
+    [
+     "SSA",
+     "REC",
+     15000
+    ]
+   ]
+  },
+  {
+   "g": "Smiles",
+   "dia": "2026-12-02",
+   "site": "Pontos pra Voar",
+   "link": "https://pontospravoar.com/alerta-ppv-confira-oportunidades-de-emissoes-nacionais-a-partir-de-6-200-milhas-smiles/",
+   "t": [
+    [
+     "SAO",
+     "RAO",
+     7700
+    ],
+    [
+     "SJP",
+     "SAO",
+     9900
+    ],
+    [
+     "SAO",
+     "CWB",
+     11200
+    ],
+    [
+     "SAO",
+     "NVT",
+     16200
+    ],
+    [
+     "BHZ",
+     "RIO",
+     17500
+    ],
+    [
+     "FLN",
+     "UDI",
+     17900
+    ],
+    [
+     "SAO",
+     "AJU",
+     22700
+    ]
+   ]
+  },
+  {
+   "g": "Smiles",
+   "dia": "2026-12-11",
+   "site": "Melhores Destinos",
+   "link": "https://www.melhoresdestinos.com.br/milhas/12-12-smiles-dez26",
+   "t": [
+    [
+     "VIX",
+     "RIO",
+     5800
+    ]
+   ]
+  },
+  {
+   "g": "LATAM Pass",
+   "dia": "2026-12-08",
+   "site": "Passageiro de Primeira",
+   "link": "https://passageirodeprimeira.com/de-malas-prontas-latam-passagens-nacionais-a-partir-4-152-milhas-taxas/",
+   "t": [
+    [
+     "SAO",
+     "FLN",
+     4152
+    ],
+    [
+     "BHZ",
+     "POA",
+     6815
+    ],
+    [
+     "RIO",
+     "PMW",
+     7789
+    ],
+    [
+     "SAO",
+     "BEL",
+     8911
+    ]
+   ]
+  },
+  {
+   "g": "LATAM Pass",
+   "dia": "2026-12-11",
+   "site": "Passageiro de Primeira",
+   "link": "https://passageirodeprimeira.com/emita-passagens-nacionais-latam-a-partir-4-602-milhas-taxas/",
+   "t": [
+    [
+     "BSB",
+     "RAO",
+     4602
+    ],
+    [
+     "SAO",
+     "SSA",
+     7465
+    ],
+    [
+     "POA",
+     "RIO",
+     8737
+    ]
+   ]
+  }
+ ]
+}
