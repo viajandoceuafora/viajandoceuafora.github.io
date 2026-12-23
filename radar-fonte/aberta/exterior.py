@@ -22,7 +22,7 @@ SAIDAS = {"GRU": "Guarulhos", "VCP": "Viracopos", "CGH": "Congonhas"}
 MESES, NOITES, IDADE, PISO = 10, (3, 35), 7, 500
 MINIMO = 5        # datas diferentes: menos que isso não vai para o site
 NO_SITE = 14
-VALE = 3          # dias: preço mais velho entra na mediana, mas não aparece
+VALE = 1          # dias: preço mais velho entra na mediana, mas não aparece
 
 
 def linha(i, hoje):

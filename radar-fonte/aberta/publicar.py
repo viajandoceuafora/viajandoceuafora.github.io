@@ -18,7 +18,7 @@ from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
 LONGA = 8       # horas da decolagem ao pouso: não é oportunidade
 POR_GRUPO = 9   # preços por destino, mês e tipo de viagem
 PASSADAS = 150
-VALE = 3        # dias: preço visto há mais tempo não vai para o site; serve só para a régua
+VALE = 1        # dias: preço visto há mais tempo não vai para o site; serve só para a régua
 
 
 def _horas(de, ate):
