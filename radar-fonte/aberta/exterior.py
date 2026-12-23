@@ -86,6 +86,8 @@ def montar(pasta):
             continue
         meses = {}
         for v in op:
-            meses.setdefault(v[1][:7], v[0])  # já vêm do menor para o maior
-        d[destino] = {"op": op[:NO_SITE], "md": round(median(v[0] for v in op)), "n": len(op), "mm": sorted(meses.items())}
+            meses.setdefault(v[1][:7], v)  # já vêm do menor para o maior
+        # vão as mais baratas e a melhor de cada mês: a barra do mês precisa abrir uma data
+        vao = op[:NO_SITE] + [v for v in meses.values() if v not in op[:NO_SITE]]
+        d[destino] = {"op": sorted(vao), "md": round(median(v[0] for v in op)), "n": len(op), "mm": [(m, v[0]) for m, v in sorted(meses.items())]}
     return {"em": dados["em"], "d": d}
