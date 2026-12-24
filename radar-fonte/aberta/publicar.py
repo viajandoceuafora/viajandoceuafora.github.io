@@ -1,7 +1,8 @@
 """Monta os arquivos que o site aberto lê. Uso: python aberta/publicar.py <pasta do branch aberta> <pasta do site>
 
 Copia aberta/site/ e grava dados/<ORIGEM>.json. Uma linha de preço é [preço, ida, volta, pousa lá, pousa em casa, sai de, chega em, volta para,
-escalas, dia do achado, dias de trabalho perdidos, feriado, preço estranho].
+escalas, dia do achado, dias de trabalho perdidos, feriado, preço estranho,
+companhia].
 """
 import json
 import shutil
@@ -47,7 +48,7 @@ def longa(v):
 
 def linha(v, saida, estranho=False):
     faltas, festa = regras.dias_de_trabalho(v, saida)
-    return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho)]
+    return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho), v[10]]
 
 
 def montar(pasta, saida, hoje):
