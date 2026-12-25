@@ -1,0 +1,69 @@
+[
+ {
+  "destino": "IST",
+  "em": "2026-12-25",
+  "onde": "Booking",
+  "bilhetes": [
+   "GRU-SAW 2027-01-26",
+   "SAW-MAD 2027-02-07",
+   "MAD-VCP 2027-02-09"
+  ],
+  "separado": {
+   "passagens": 13096,
+   "malas": 800,
+   "estadia": 1964,
+   "traslado": 0,
+   "sai": "2027-01-26",
+   "chega": "2027-02-09",
+   "noites": 10,
+   "paradas": [
+    [
+     "MAD",
+     2,
+     ""
+    ]
+   ]
+  },
+  "unico": {
+   "passagens": 13669,
+   "malas": 800,
+   "estadia": 0,
+   "traslado": 0,
+   "sai": "2027-01-26",
+   "chega": "2027-02-10",
+   "noites": 12,
+   "paradas": []
+  },
+  "obs": "O voo mais barato de Istambul a Madri agora chega no mesmo dia, 07/02: são 2 noites em Madri. As tarifas vistas só incluem item pessoal; por isso a mala de mão entra dos dois lados."
+ },
+ {
+  "destino": "BUE",
+  "em": "2026-12-25",
+  "onde": "Booking",
+  "bilhetes": [
+   "GRU-EZE 2027-01-24",
+   "EZE-CGH 2027-02-07"
+  ],
+  "separado": {
+   "passagens": 4527,
+   "malas": 0,
+   "estadia": 0,
+   "traslado": 0,
+   "sai": "2027-01-24",
+   "chega": "2027-02-07",
+   "noites": 14,
+   "paradas": []
+  },
+  "unico": {
+   "passagens": 3414,
+   "malas": 0,
+   "estadia": 0,
+   "traslado": 0,
+   "sai": "2027-01-24",
+   "chega": "2027-02-07",
+   "noites": 14,
+   "paradas": []
+  },
+  "obs": "Só as passagens. O bilhete único mais barato inclui apenas item pessoal: a mala de mão não está nesta conta."
+ }
+]

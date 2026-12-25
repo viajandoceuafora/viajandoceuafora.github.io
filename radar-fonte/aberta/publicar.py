@@ -12,7 +12,7 @@ from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aberta import exterior, regras  # noqa: E402
+from aberta import exterior, regras, trechos  # noqa: E402
 from nucleo.aeroportos import cidades  # noqa: E402
 from nucleo.fim_de_semana import feriados, folga  # noqa: E402
 from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
@@ -175,6 +175,13 @@ def main(pasta, site):
     if fora:
         (Path(site) / "dados" / "EXT.json").write_text(_json(fora), encoding="utf-8")
         print("Exterior:", ", ".join(f"{d} {x['op'][0][0]}" for d, x in fora["d"].items()))
+    trechos.buscar(pasta)
+    separar, tela = trechos.montar(pasta), Path(site) / "dados" / "TRECHOS.json"
+    if separar:
+        tela.write_text(_json(separar), encoding="utf-8")
+        print("Vale separar:", ", ".join(f"{e} {sum(x['s'] == e for x in separar['d'].values())}" for e in ("compensa", "confirmar", "nao_compensa", "sem_dados")))
+    else:
+        tela.unlink(missing_ok=True)  # sem coleta recente, a tela sai do ar
     aqui = Path(__file__).resolve().parent / "site"
     if not aqui.exists():  # na cópia pública a página já está no ar: só os preços mudam
         return 0 if feitas else 1
