@@ -2,7 +2,8 @@
 
 Copia aberta/site/ e grava dados/<ORIGEM>.json. Uma linha de preço é [preço, ida, volta, pousa lá, pousa em casa, sai de, chega em, volta para,
 escalas, dia do achado, dias de trabalho perdidos, feriado, preço estranho,
-companhia].
+companhia, hora do achado (Brasília, AAAA-MM-DDTHH:MM, ou vazio), 1 se o preço é o esperado no Google (aberta/ajuste.py)].
+Com o ajuste ligado, o arquivo traz também "aj": o dia da medição que deu os fatores.
 """
 import json
 import shutil
@@ -12,7 +13,7 @@ from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aberta import exterior, regras, trechos  # noqa: E402
+from aberta import ajuste, exterior, regras, trechos  # noqa: E402
 from nucleo.aeroportos import cidades  # noqa: E402
 from nucleo.fim_de_semana import feriados, folga  # noqa: E402
 from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
@@ -77,7 +78,9 @@ def vetada(v, vetos):
 
 def linha(v, saida, estranho=False):
     faltas, festa = regras.dias_de_trabalho(v, saida)
-    return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho), v[10]]
+    hora, da_fonte = (v[13], v[14]) if len(v) > 14 else (None, None)
+    return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho), v[10], hora,
+            int(da_fonte is not None)]
 
 
 def sem_conexao_suspeita(opcoes):
@@ -173,7 +176,8 @@ def montar(pasta, saida, hoje):
     agora = _ler(pasta / "agora" / f"{saida}.json", None)
     if not agora:
         return None
-    historico = _ler(pasta / "historico" / f"{saida}.json", {})
+    tabela = ajuste.tabela()
+    historico = ajuste.na_escala(_ler(pasta / "historico" / f"{saida}.json", {}), tabela)  # o de antes do ajuste é outra escala
     vetos = ler_vetos(saida, hoje)
     # o veto vem depois: a conexão suspeita se mede contra todo voo direto, mesmo o vetado
     meses_suspeitos = suspeitas(agora["opcoes"])[1]
@@ -243,7 +247,8 @@ def montar(pasta, saida, hoje):
             item |= {"c": agora["regua"][o["v"][0]].get("comum"), "b": limite}
         (vivas if s == "viva" else foi).append(item)
     dias = [dia for d in historico.values() for m in d.values() for dia in m]
-    return {"em": agora["em"], "desde": min(dias, default=None), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS], "fer": fer}
+    return ({"em": agora["em"], "desde": min(dias, default=None), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS], "fer": fer}
+            | ({"aj": tabela.get("medido_em")} if ajuste.ativa(tabela) else {}))
 
 
 def main(pasta, site):

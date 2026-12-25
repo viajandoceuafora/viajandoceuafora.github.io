@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aberta import exterior, promocoes, regras  # noqa: E402
+from aberta import ajuste, exterior, promocoes, regras  # noqa: E402
 from nucleo import alvo, rede  # noqa: E402
 from nucleo.aeroportos import cidade_de  # noqa: E402
 from nucleo.arquivo import escrever  # noqa: E402
@@ -22,7 +22,8 @@ from nucleo.brasil import _paginas  # noqa: E402
 from nucleo.coletor import POR_PAGINA, perguntar  # noqa: E402
 from nucleo.descoberta import proximos_meses  # noqa: E402
 from nucleo.fim_de_semana import horas_uteis  # noqa: E402
-from nucleo.modelos import FUSO, achado_em, chegadas_do_link, contar_noites, trajeto_do_link  # noqa: E402
+from nucleo.modelos import (FUSO, achado_em, chegadas_do_link, companhia_do_link, contar_noites,  # noqa: E402
+                            trajeto_do_link, visto_em)
 
 # saída -> (como perguntar à fonte, aeroportos de partida que valem)
 SAIDAS = {"SAO": (("GRU", "CGH"), {"GRU", "CGH"}), "VCP": (("VCP",), {"VCP"}), "RIO": (("RIO",), {"GIG", "SDU"}),
@@ -37,8 +38,14 @@ DIAS_DE_HISTORICO = 200
 SP = {"SAO", "VCP"}
 
 
-def _linha(i, saidas, hoje, ultimo_mes):
-    """[destino, preço, ida, volta, pousa lá, pousa em casa, sai de, chega em, volta para, escalas, companhia, achado]"""
+def _linha(i, saidas, hoje, ultimo_mes, tabela=None):
+    """[destino, preço, ida, volta, pousa lá, pousa em casa, sai de, chega em, volta para, escalas, companhia, achado,
+    vendedor, hora do achado, preço da fonte]
+
+    O vendedor é a agência que deu o preço à fonte. A hora do achado é a de Brasília, quando o link a traz. Com a tabela
+    de ajuste ligada (aberta/ajuste.py), o preço é o esperado no Google e o da fonte vai no fim; desligada, o último
+    campo fica vazio. Bilhete em que a fonte diz uma companhia e o link outra não entra: em 25/12/2026 eram os preços
+    mais distantes do Google (3 de 4 fora da régua)."""
     if not isinstance(i, dict) or i.get("trip_class") not in (None, 0) or i.get("origin_airport") not in saidas:
         return None
     preco, link = i.get("price"), "https://x" + str(i.get("link") or "")
@@ -59,8 +66,19 @@ def _linha(i, saidas, hoje, ultimo_mes):
         return None
     escalas = [t for t in (i.get("transfers"), i.get("return_transfers")) if isinstance(t, int)]
     # "direto" (0) só com ida e volta informadas como zero; um trecho só, sem conexão, é "não sabemos"
-    return [cidade.codigo, round(preco), ida, volta, la, casa, i["origin_airport"], chega, volta_para,
-            max(escalas) if len(escalas) == 2 or any(escalas) else None, str(i.get("airline") or ""), achado.isoformat()]
+    cia, do_bilhete = str(i.get("airline") or ""), companhia_do_link(link)
+    if do_bilhete and cia and ajuste.companhia(do_bilhete) != ajuste.companhia(cia):
+        return None
+    vendedor, hora = str(i.get("gate") or ""), visto_em(link)
+    no_site, ajustado = ajuste.esperado(preco, do_bilhete or cia, vendedor, ajuste.tabela() if tabela is None else tabela)
+    return [cidade.codigo, no_site, ida, volta, la, casa, i["origin_airport"], chega, volta_para,
+            max(escalas) if len(escalas) == 2 or any(escalas) else None, cia, achado.isoformat(), vendedor,
+            hora.astimezone(FUSO).isoformat(timespec="minutes")[:16] if hora else None, round(preco) if ajustado else None]
+
+
+def _ordem(v):
+    """O achado mais novo manda (pela hora, quando a fonte a traz); empatou, o mais barato."""
+    return v[11], (v[13] if len(v) > 13 else None) or "", -v[1]
 
 
 def coletar(saida, token, agora, baixar, dormir, dizer):
@@ -89,8 +107,7 @@ def coletar(saida, token, agora, baixar, dormir, dizer):
         linha = _linha(i, aeroportos, hoje, meses[-1])
         if linha:
             chave = (linha[0], *linha[2:4], linha[6])  # mesmo destino, mesmos horários, mesmo aeroporto
-            # o achado mais novo manda; no mesmo dia, o mais barato
-            if chave not in vistas or (linha[11], -linha[1]) > (vistas[chave][11], -vistas[chave][1]):
+            if chave not in vistas or _ordem(linha) > _ordem(vistas[chave]):
                 vistas[chave] = linha
     dizer(f"{saida}: {len(vistas)} opções para {len({v[0] for v in vistas.values()})} cidades, {len(erros)} falhas"
           + (f" ({erros[0]})" if erros else ""))
@@ -135,6 +152,9 @@ def main(pasta, saidas=None, baixar=rede.baixar, dormir=time.sleep, dizer=print)
         dizer("::error::falta o segredo TRAVELPAYOUTS_TOKEN no GitHub")
         return 1
     baixar, boas = rede.Teto(rede.Ritmo(baixar, dormir, prazo=420), 900), 0
+    tabela = ajuste.tabela()
+    if ajuste.ativa(tabela) and ajuste.vencida(tabela, agora.date()):
+        dizer(f"::warning::A tabela de ajuste do preço tem mais de {ajuste.VALIDADE} dias: medir de novo (ferramentas/calibrar.py).")
     reguas = {}  # São Paulo vem primeiro na lista: é quem empresta a régua às cidades com poucos preços
     for saida in saidas or SAIDAS:
         linhas, falhas, feitas = coletar(saida, token, agora, baixar, dormir, dizer)
@@ -146,12 +166,15 @@ def main(pasta, saidas=None, baixar=rede.baixar, dormir=time.sleep, dizer=print)
         historico = pasta / "historico" / f"{saida}.json"
         vistos = historiar(_ler(historico, {}), linhas, agora.date())
         escrever(historico, _json(vistos))
-        regua = reguas[saida] = regras.emprestar(regras.regua(linhas, saida, vistos, agora.date()), saida, reguas)
+        # com o ajuste ligado, os dias de antes estão em outra escala: não entram na régua
+        regua = reguas[saida] = regras.emprestar(
+            regras.regua(linhas, saida, ajuste.na_escala(vistos, tabela), agora.date()), saida, reguas)
         promocoes.conferir(regua, saida)
         escrever(pasta / "agora" / f"{saida}.json", _json({"em": agora.isoformat(timespec="minutes"), "regua": regua,
                                                            "opcoes": _enxugar(linhas)}))
         oportunidades = pasta / "oportunidades" / f"{saida}.json"
-        novas = regras.atualizar(_ler(oportunidades, []), linhas, regua, agora.date())
+        antigas = [o for o in _ler(oportunidades, []) if ajuste.na_escala_de(o["ultimo"], tabela)]
+        novas = regras.atualizar(antigas, linhas, regua, agora.date())
         escrever(oportunidades, _json(novas))
         vivas = sum(regras.situacao(o, agora.date()) == "viva" for o in novas)
         dizer(f"{saida}: {vivas} oportunidades vivas, {len(novas) - vivas} passadas.")

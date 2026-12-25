@@ -157,3 +157,26 @@ def achado_em(link):
         return date(*(int(parte) for parte in reversed(achado.groups()))) if achado else None
     except ValueError:
         return None
+
+
+def visto_em(link):
+    """Hora exata (UTC) em que o preço foi achado, lida do código do preço no link da fonte; None se ele não disser.
+
+    O código começa pelo relógio em milissegundos (conferido em 25/12/2026 contra o `found_at` da própria fonte, em 30
+    de 30 preços). Se ele discordar do dia do achado em mais de um dia, não é relógio: devolve None."""
+    codigo = re.search(r"[?&]expected_price_uuid=([0-9a-f]{8})-([0-9a-f]{4})-", link or "")
+    if not codigo:
+        return None
+    try:
+        hora = datetime.fromtimestamp(int(codigo[1] + codigo[2], 16) / 1000, timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+    dia = achado_em(link)
+    return hora if dia and abs((hora.date() - dia).days) <= 1 else None
+
+
+def companhia_do_link(link):
+    """Companhia do primeiro voo do bilhete, lida do link da fonte; None se ele não disser. O campo `airline` da fonte
+    às vezes traz outra: em 25/12/2026 isso aconteceu em 3 de 30 preços, e eram os três mais errados."""
+    t = re.search(r"[?&]t=([A-Z0-9]{2})\d{10}", link or "")
+    return t[1] if t else None

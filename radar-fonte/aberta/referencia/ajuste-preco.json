@@ -1,0 +1,21 @@
+{
+ "ativo": false,
+ "medido_em": "2026-12-25",
+ "pontos": 58,
+ "fatores": {
+  "AD": {
+   "Kiwi.com": 1.185,
+   "Tickets": 1.142,
+   "*": 1.147
+  },
+  "G3": {
+   "Trip.com": 1.049,
+   "*": 1.044
+  },
+  "LA": {
+   "City.Travel": 1.083,
+   "Tickets": 1.051,
+   "*": 1.05
+  }
+ }
+}
