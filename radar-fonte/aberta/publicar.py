@@ -53,6 +53,18 @@ def linha(v, saida, estranho=False):
     return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho), v[10]]
 
 
+def sem_conexao_suspeita(opcoes):
+    """Onde há voo direto, tira a conexão que aparece mais barata que ele.
+
+    Em 25/12/2026 um R$ 201 com conexão (direto a partir de R$ 322) não existia no Google Voos.
+    """
+    direto = {}
+    for v in opcoes:
+        if not v[9]:
+            direto[v[0]] = min(v[1], direto.get(v[0], v[1]))
+    return [v for v in opcoes if not v[9] or v[0] not in direto or v[1] >= direto[v[0]]]
+
+
 def datas_de_feriado(saida, hoje):
     """Os feriados até o fim do ano que vem, com os dias livres que cada um dá. Os de São Paulo só valem para quem sai de lá."""
     ano = (hoje + timedelta(days=200)).year
@@ -105,6 +117,7 @@ def montar(pasta, saida, hoje):
     if not agora:
         return None
     historico = _ler(pasta / "historico" / f"{saida}.json", {})
+    agora["opcoes"] = sem_conexao_suspeita(agora["opcoes"])
     destinos, grupos = {}, {}
     for v in sorted(agora["opcoes"], key=lambda v: v[1]):
         if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > VALE:
