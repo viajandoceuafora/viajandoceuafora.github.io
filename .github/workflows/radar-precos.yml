@@ -38,6 +38,16 @@ jobs:
         env:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
         run: python radar-fonte/aberta/coletar.py guardado
+      # "Vale separar?": uma coleta por dia (perto de 3 minutos, até 700 chamadas à mesma fonte). Se falhar, os preços
+      # saem do mesmo jeito, e a tela se esconde sozinha quando a conta passa de 3 dias.
+      - if: steps.ver.outputs.rodar == 'sim'
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+        run: |
+          idade=$(python3 -c "import json,datetime as d;print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(json.load(open('guardado/trechos/resultado.json'))['em'])).total_seconds()/3600))" 2>/dev/null || echo 999)
+          if [ "$idade" -ge 20 ]; then python radar-fonte/ferramentas/motor_trechos.py "$RUNNER_TEMP/bilhetes.json" --historico guardado/trechos > "$RUNNER_TEMP/trechos.log" || { tail -20 "$RUNNER_TEMP/trechos.log"; exit 1; }; else echo "Conta dos trechos de $idade h atrás."; fi
       - if: steps.ver.outputs.rodar == 'sim'
         run: |
           python radar-fonte/aberta/publicar.py guardado novo
@@ -50,3 +60,15 @@ jobs:
           git commit -qm "Preços do radar"
           for _ in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
           exit 1
+      # Canal público do Telegram. Dormente sem a variável TELEGRAM_CANAL; vem depois de o site receber os preços.
+      - if: steps.ver.outputs.rodar == 'sim' && vars.TELEGRAM_CANAL != ''
+        continue-on-error: true
+        env:
+          TELEGRAM_CANAL: ${{ vars.TELEGRAM_CANAL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python radar-fonte/aberta/canal.py guardado || echo "::warning::O canal falhou nesta rodada."
+          cd guardado
+          test -f canal.json || exit 0
+          git add canal.json && git diff --cached --quiet && exit 0
+          git commit -qm "Canal" && git push -q

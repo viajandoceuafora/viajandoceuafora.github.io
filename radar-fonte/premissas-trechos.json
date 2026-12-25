@@ -1,0 +1,106 @@
+{
+ "sobre": "Custos de 'Vale separar?', em reais. 'valores' são suposições e valem onde não há valor próprio. quarto: por noite, um para cada duas pessoas; comida e transporte: por pessoa e noite; aeroporto: por pessoa e parada, ida e volta ao centro; mala_mao, mala_despachada: por pessoa, bilhete e sentido; traslado: por pessoa.",
+ "fonte": "suposição",
+ "em": "2026-12-25",
+ "valores": {
+  "quarto": 350,
+  "comida": 120,
+  "transporte": 50,
+  "aeroporto": 0,
+  "mala_mao": 200,
+  "mala_despachada": 300,
+  "traslado": 100
+ },
+ "cidades": {
+  "MAD": {
+   "quarto": 426,
+   "comida": 250,
+   "transporte": 0,
+   "aeroporto": 56,
+   "fontes": [
+    "https://quantocustaviajar.com/espanha/madrid/alimentacao",
+    "https://thebettervacation.com/madrid/madrid-trip-cost/"
+   ],
+   "obs": "hostal/2-3 estrelas; pagina nao diz se e duplo; data nao confirmada"
+  },
+  "LIS": {
+   "quarto": 517,
+   "comida": 152,
+   "transporte": 0,
+   "aeroporto": 30,
+   "fontes": [
+    "https://thebettervacation.com/pt/lisbon/lisbon-trip-cost/",
+    "https://www.metrolisboa.pt/en/wp-content/uploads/sites/3/2025/12/Tarifas_site_2026_UK-1.pdf"
+   ],
+   "obs": "quarto privativo de hostel"
+  },
+  "BCN": {
+   "quarto": 486,
+   "comida": 225,
+   "transporte": 0,
+   "aeroporto": 84,
+   "fontes": [
+    "https://www.jetsetteralerts.com/cost-to-visit-barcelona-guide/"
+   ],
+   "obs": "baixa temporada; tipo de quarto nao especificado"
+  },
+  "IST": {
+   "quarto": 252,
+   "comida": 112,
+   "transporte": 0,
+   "aeroporto": 108,
+   "fontes": [
+    "https://thebettervacation.com/istanbul/istanbul-trip-cost/",
+    "https://transfer3e.com/en/havaist-havabus-istanbul-airport-buses-2026-b11004"
+   ],
+   "obs": "preco por noite, tipo nao especificado; cambio sem data"
+  },
+  "SEL": {
+   "quarto": 298,
+   "comida": 138,
+   "transporte": 0,
+   "aeroporto": 38,
+   "fontes": [
+    "https://trablind.com/seoul-travel-cost/"
+   ],
+   "obs": "hotel economico/guesthouse; duplo nao confirmado"
+  },
+  "BUE": {
+   "quarto": 170,
+   "comida": 80,
+   "transporte": 0,
+   "aeroporto": 114,
+   "fontes": [
+    "https://bloglcturismo.com.br/quanto-custa-ir-para-buenos-aires/",
+    "https://ezeiza-airport.com/es/aeropuerto-ezeiza-a-buenos-aires/",
+    "https://www.nomadglobal.com/conteudos/quanto-custa-uma-viagem-para-a-argentina"
+   ],
+   "obs": "NAO CONFIRMADO: derivado de R$70-100 por pessoa x2",
+   "confirmado": false
+  },
+  "SCL": {
+   "quarto": 320,
+   "comida": 195,
+   "transporte": 0,
+   "aeroporto": 24,
+   "fontes": [
+    "https://airconnect.live/en/airports/santiago-airport-bus-guide",
+    "https://www.confidencecambio.com.br/blog/quanto-custa-viajar-santiago/"
+   ],
+   "obs": ""
+  }
+ },
+ "malas": {
+  "PC": 152,
+  "VF": 73,
+  "AD": 0
+ },
+ "malas_fontes": {
+  "PC": "https://airadvisor.com/en/baggage-allowance/pegasus-airlines",
+  "VF": "https://aifly.one/guides/ajet-baggage-allowance/",
+  "AD": "oferta vista na Booking em 25/12/2026"
+ },
+ "malas_em_duvida": {
+  "AV": "fontes discordam (10 kg incluídos x só item pessoal na Booking): conta como incluída, para a dúvida não virar economia do lado do bilhete único"
+ }
+}
