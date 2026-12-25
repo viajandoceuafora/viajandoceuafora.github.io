@@ -2,7 +2,7 @@
 
 Copia aberta/site/ e grava dados/<ORIGEM>.json. Uma linha de preço é [preço, ida, volta, pousa lá, pousa em casa, sai de, chega em, volta para,
 escalas, dia do achado, dias de trabalho perdidos, feriado, preço estranho,
-companhia, hora do achado (Brasília, AAAA-MM-DDTHH:MM, ou vazio), 1 se o preço é o esperado no Google (aberta/ajuste.py)].
+companhia, hora do achado (Brasília, AAAA-MM-DDTHH:MM, ou vazio), 1 se o preço é a estimativa do Google (aberta/ajuste.py)].
 Com o ajuste ligado, o arquivo traz também "aj": o dia da medição que deu os fatores.
 """
 import json
@@ -73,7 +73,8 @@ def ler_vetos(saida, hoje):
 
 def vetada(v, vetos):
     teto = vetos.get((v[0], v[2][:10], v[3][:10]))
-    return teto is not None and v[1] <= teto
+    da_fonte = v[14] if len(v) > 14 else None  # o veto foi medido contra o preço da fonte, não contra o ajustado
+    return teto is not None and (da_fonte or v[1]) <= teto
 
 
 def linha(v, saida, estranho=False):
@@ -177,7 +178,8 @@ def montar(pasta, saida, hoje):
     if not agora:
         return None
     tabela = ajuste.tabela()
-    historico = ajuste.na_escala(_ler(pasta / "historico" / f"{saida}.json", {}), tabela)  # o de antes do ajuste é outra escala
+    guardado = _ler(pasta / "historico" / f"{saida}.json", {})
+    historico = ajuste.na_escala(guardado, tabela)  # o de antes do ajuste é outra escala
     vetos = ler_vetos(saida, hoje)
     # o veto vem depois: a conexão suspeita se mede contra todo voo direto, mesmo o vetado
     meses_suspeitos = suspeitas(agora["opcoes"])[1]
@@ -231,6 +233,8 @@ def montar(pasta, saida, hoje):
     na_fonte = {regras._chave(v) for v in agora["opcoes"]}
     vivas, foi = [], []
     for o in _ler(pasta / "oportunidades" / f"{saida}.json", []):
+        if not ajuste.na_escala_de(o["ultimo"], tabela):  # o mesmo corte do coletor: antes do ajuste é outra escala
+            continue
         if longa(o["v"]) or vetada(o["v"], vetos):
             continue
         if o["v"][9] and baixo(o["v"][0], o["v"][1]):  # conexão bem abaixo do direto: não é, nem foi, oportunidade
@@ -246,8 +250,8 @@ def montar(pasta, saida, hoje):
         if s == "viva":  # o que se mostra ao lado do preço é a régua de hoje, não a do dia do achado
             item |= {"c": agora["regua"][o["v"][0]].get("comum"), "b": limite}
         (vivas if s == "viva" else foi).append(item)
-    dias = [dia for d in historico.values() for m in d.values() for dia in m]
-    return ({"em": agora["em"], "desde": min(dias, default=None), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS], "fer": fer}
+    dias = [dia for d in guardado.values() for m in d.values() for dia in m]  # desde quando o radar olha, mesmo o que saiu da régua
+    return ({"em": agora["em"], "desde": min(dias, default=agora["em"][:10]), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS], "fer": fer}
             | ({"aj": tabela.get("medido_em")} if ajuste.ativa(tabela) else {}))
 
 

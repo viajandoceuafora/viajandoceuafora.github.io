@@ -37,7 +37,7 @@ def texto(saida, o):
     v, faltas = o["v"], regras.dias_de_trabalho(o["v"], saida)[0]
     preco = f"R$ {v[1]:,}".replace(",", ".")
     trabalho = f"Precisa faltar {len(faltas)} {'dia' if len(faltas) == 1 else 'dias'} no trabalho" if faltas else "Sem faltar no trabalho"
-    linhas = [f"✈️ <b>{html.escape(_nome(saida))} a {html.escape(_nome(v[0]))} por {preco}</b>", "Ida e volta, por pessoa", "",
+    linhas = [f"✈️ <b>{html.escape(_nome(saida))} a {html.escape(_nome(v[0]))} por {preco}</b>", "Estimativa nossa do preço no Google, ida e volta, por pessoa" if len(v) > 14 and v[14] else "Ida e volta, por pessoa", "",
               f"{_dia(v[2])} a {_dia(v[3])}", trabalho,
               (f"O menor preço de um mês típico é R$ {o['comum']:,}" if o["comum"] else f"Preço de promoção nesta rota: até R$ {o['barato']:,}").replace(",", ".")]
     if v[7] == "VCP" and v[0] == "SAO":

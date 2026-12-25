@@ -1,7 +1,8 @@
 {
- "ativo": false,
+ "ativo": true,
  "medido_em": "2026-12-25",
  "pontos": 58,
+ "ativo_desde": "2026-12-26",
  "fatores": {
   "AD": {
    "Kiwi.com": 1.185,
