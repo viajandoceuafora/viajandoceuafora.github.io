@@ -92,6 +92,20 @@ def sem_conexao_suspeita(opcoes):
     return [v for v in opcoes if not v[9] or v[0] not in direto or v[1] >= direto[v[0]]]
 
 
+def suspeitas(opcoes):
+    """(o que o histórico e os "já passaram" não podem repetir): {destino: menor direto} e {(destino, mês) com conexão suspeita}.
+
+    O histórico guarda só o menor preço do dia, sem dizer se era direto: nesses meses, o que fica mais de 10% abaixo do
+    direto de hoje não é mostrado como "já vimos mais barato".
+    """
+    direto = {}
+    for v in opcoes:
+        if not v[9]:
+            direto[v[0]] = min(v[1], direto.get(v[0], v[1]))
+    boas = sem_conexao_suspeita(opcoes)
+    return direto, {(v[0], v[2][:7]) for v in opcoes if v not in boas}
+
+
 def datas_de_feriado(saida, hoje):
     """Os feriados até o fim do ano que vem, com os dias livres que cada um dá. Os de São Paulo só valem para quem sai de lá."""
     ano = (hoje + timedelta(days=200)).year
@@ -146,8 +160,13 @@ def montar(pasta, saida, hoje):
     historico = _ler(pasta / "historico" / f"{saida}.json", {})
     vetos = ler_vetos(saida, hoje)
     # o veto vem depois: a conexão suspeita se mede contra todo voo direto, mesmo o vetado
+    meses_suspeitos = suspeitas(agora["opcoes"])[1]
+    direto = suspeitas([v for v in agora["opcoes"] if not vetada(v, vetos)])[0]  # o direto vetado não serve de medida
+    boas = sem_conexao_suspeita(agora["opcoes"])
+    escondidos = {(v[0], v[2][:7], v[1]) for v in agora["opcoes"] if v not in boas}  # o que não é oferta não vira "já vimos"
+    baixo = lambda destino, preco: destino in direto and preco < 0.9 * direto[destino]
     agora["opcoes"] = [v for v in sem_conexao_suspeita(agora["opcoes"]) if not vetada(v, vetos)]
-    no_historico = {(destino, ida[:7], preco) for (destino, ida, _), preco in vetos.items()}
+    no_historico = escondidos | {(destino, ida[:7], preco) for (destino, ida, _), preco in vetos.items()}
     destinos, grupos = {}, {}
     for v in sorted(agora["opcoes"], key=lambda v: v[1]):
         if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > VALE:
@@ -173,7 +192,7 @@ def montar(pasta, saida, hoje):
         minimo = regras.piso(r)  # preço estranho não vira "já esteve melhor"
         for mes, meses in historico.get(codigo, {}).items():
             for dia, preco in meses.items():
-                if preco < minimo or (codigo, mes, preco) in no_historico:
+                if preco < minimo or (codigo, mes, preco) in no_historico or (codigo, mes) in meses_suspeitos and baixo(codigo, preco):
                     continue
                 dias[dia] = min(preco, dias.get(dia, preco))
         d |= {"n": r.get("n", 0), "c": r.get("comum"), "b": r.get("barato"), "h": sorted(dias.items())} | ({"x": 1} if r.get("contrario") else {}) | ({"m": r["promo"]} if r.get("promo") else {}) | _voos(saida, codigo)
@@ -181,6 +200,8 @@ def montar(pasta, saida, hoje):
     vivas, foi = [], []
     for o in _ler(pasta / "oportunidades" / f"{saida}.json", []):
         if longa(o["v"]) or vetada(o["v"], vetos):
+            continue
+        if o["v"][9] and baixo(o["v"][0], o["v"][1]):  # conexão bem abaixo do direto: não é, nem foi, oportunidade
             continue
         s = regras.situacao(o, hoje)
         if s == "viva" and regras._chave(o["v"]) not in na_fonte:  # a fonte já não traz estas datas
