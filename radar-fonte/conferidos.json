@@ -1,0 +1,76 @@
+{
+ "vetos": [
+  {
+   "saida": "SAO",
+   "destino": "BHZ",
+   "ida": "2027-04-15",
+   "volta": "2027-04-19",
+   "preco": 277,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "SAO",
+   "destino": "FLN",
+   "ida": "2027-04-06",
+   "volta": "2027-04-11",
+   "preco": 283,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "SAO",
+   "destino": "CWB",
+   "ida": "2027-03-09",
+   "volta": "2027-03-22",
+   "preco": 290,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "SAO",
+   "destino": "POA",
+   "ida": "2027-03-18",
+   "volta": "2027-03-21",
+   "preco": 421,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "SAO",
+   "destino": "BSB",
+   "ida": "2027-03-02",
+   "volta": "2027-03-09",
+   "preco": 503,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "SAO",
+   "destino": "CGB",
+   "ida": "2027-05-07",
+   "volta": "2027-05-14",
+   "preco": 530,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "FLN",
+   "destino": "SAO",
+   "ida": "2027-03-26",
+   "volta": "2027-03-28",
+   "preco": 284,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "FLN",
+   "destino": "BSB",
+   "ida": "2027-03-26",
+   "volta": "2027-03-28",
+   "preco": 458,
+   "data": "2026-12-25"
+  },
+  {
+   "saida": "FLN",
+   "destino": "MAO",
+   "ida": "2027-01-22",
+   "volta": "2027-02-02",
+   "preco": 1677,
+   "data": "2026-12-25"
+  }
+ ]
+}

@@ -22,6 +22,8 @@ POR_GRUPO = 9   # preços por destino, mês e tipo de viagem
 PASSADAS = 150
 DESTINOS_FERIADO = 12
 VALE = 1        # dias: preço visto há mais tempo não vai para o site; serve só para a régua
+CONFERIDOS = Path(__file__).resolve().parent.parent / "conferidos.json"  # opcional
+VETO_DIAS = 3   # o veto vale no dia em que foi feito e nos dois seguintes
 
 
 def _horas(de, ate):
@@ -46,6 +48,31 @@ def _voos(saida, destino):
 
 def longa(v):
     return max(_horas(v[2], v[4]), _horas(v[3], v[5])) >= LONGA
+
+
+def ler_vetos(saida, hoje):
+    """Ofertas que a conferência mandou tirar: {(destino, ida, volta): maior preço vetado}.
+    Arquivo ausente ou quebrado não derruba a publicação; linha quebrada é ignorada."""
+    vetos = {}
+    try:
+        if not CONFERIDOS.exists():
+            return vetos
+        for x in json.loads(CONFERIDOS.read_text(encoding="utf-8"))["vetos"]:
+            try:
+                if x["saida"] != saida or not -1 <= (hoje - date.fromisoformat(x["data"])).days < VETO_DIAS:
+                    continue
+                chave = x["destino"], date.fromisoformat(x["ida"]).isoformat(), date.fromisoformat(x["volta"]).isoformat()
+                vetos[chave] = max(int(x["preco"]), vetos.get(chave, 0))
+            except (KeyError, TypeError, ValueError, OverflowError):
+                print("::warning::conferidos.json: linha ignorada")
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as erro:
+        print(f"::warning::conferidos.json ignorado: {type(erro).__name__}")
+    return vetos
+
+
+def vetada(v, vetos):
+    teto = vetos.get((v[0], v[2][:10], v[3][:10]))
+    return teto is not None and v[1] <= teto
 
 
 def linha(v, saida, estranho=False):
@@ -117,7 +144,10 @@ def montar(pasta, saida, hoje):
     if not agora:
         return None
     historico = _ler(pasta / "historico" / f"{saida}.json", {})
-    agora["opcoes"] = sem_conexao_suspeita(agora["opcoes"])
+    vetos = ler_vetos(saida, hoje)
+    # o veto vem depois: a conexão suspeita se mede contra todo voo direto, mesmo o vetado
+    agora["opcoes"] = [v for v in sem_conexao_suspeita(agora["opcoes"]) if not vetada(v, vetos)]
+    no_historico = {(destino, ida[:7], preco) for (destino, ida, _), preco in vetos.items()}
     destinos, grupos = {}, {}
     for v in sorted(agora["opcoes"], key=lambda v: v[1]):
         if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > VALE:
@@ -141,16 +171,16 @@ def montar(pasta, saida, hoje):
     for codigo, d in destinos.items():
         r, dias = agora["regua"].get(codigo, {}), {}
         minimo = regras.piso(r)  # preço estranho não vira "já esteve melhor"
-        for meses in historico.get(codigo, {}).values():
+        for mes, meses in historico.get(codigo, {}).items():
             for dia, preco in meses.items():
-                if preco < minimo:
+                if preco < minimo or (codigo, mes, preco) in no_historico:
                     continue
                 dias[dia] = min(preco, dias.get(dia, preco))
         d |= {"n": r.get("n", 0), "c": r.get("comum"), "b": r.get("barato"), "h": sorted(dias.items())} | ({"x": 1} if r.get("contrario") else {}) | ({"m": r["promo"]} if r.get("promo") else {}) | _voos(saida, codigo)
     na_fonte = {regras._chave(v) for v in agora["opcoes"]}
     vivas, foi = [], []
     for o in _ler(pasta / "oportunidades" / f"{saida}.json", []):
-        if longa(o["v"]):
+        if longa(o["v"]) or vetada(o["v"], vetos):
             continue
         s = regras.situacao(o, hoje)
         if s == "viva" and regras._chave(o["v"]) not in na_fonte:  # a fonte já não traz estas datas
