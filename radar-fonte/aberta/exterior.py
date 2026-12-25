@@ -34,7 +34,8 @@ def linha(i, hoje):
             or (hoje - achado).days > IDADE or noites is None or not NOITES[0] <= noites <= NOITES[1] or ida[:10] <= hoje.isoformat()):
         return None
     conexoes = [t for t in (i.get("transfers"), i.get("return_transfers")) if isinstance(t, int)]
-    return [round(preco), ida, volta, max(conexoes) if conexoes else None, str(i.get("airline") or ""), i["origin_airport"], achado.isoformat()]
+    # "direto" (0) só com ida e volta informadas como zero; um trecho só, sem conexão, é "não sabemos"
+    return [round(preco), ida, volta, max(conexoes) if len(conexoes) == 2 or any(conexoes) else None, str(i.get("airline") or ""), i["origin_airport"], achado.isoformat()]
 
 
 def coletar(pasta, token, agora, baixar, dormir, dizer):

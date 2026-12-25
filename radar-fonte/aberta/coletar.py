@@ -58,8 +58,9 @@ def _linha(i, saidas, hoje, ultimo_mes):
     if uteis is not None and uteis < HORAS_LA:
         return None
     escalas = [t for t in (i.get("transfers"), i.get("return_transfers")) if isinstance(t, int)]
+    # "direto" (0) só com ida e volta informadas como zero; um trecho só, sem conexão, é "não sabemos"
     return [cidade.codigo, round(preco), ida, volta, la, casa, i["origin_airport"], chega, volta_para,
-            max(escalas) if escalas else None, str(i.get("airline") or ""), achado.isoformat()]
+            max(escalas) if len(escalas) == 2 or any(escalas) else None, str(i.get("airline") or ""), achado.isoformat()]
 
 
 def coletar(saida, token, agora, baixar, dormir, dizer):

@@ -153,6 +153,22 @@ def nos_feriados(opcoes, saida, hoje, regua):
     return saem
 
 
+def por_dia_fora(fora, pasta):
+    """Exterior: junta o menor preço (e o menor direto) de cada dia de ida, para o calendário e o filtro."""
+    dados = _ler(Path(pasta) / "exterior" / "SAO.json", {"d": {}})
+    hoje = date.fromisoformat(fora["em"][:10])
+    for destino, x in fora["d"].items():
+        vistos, mais = set(), []
+        for v in sorted(dados["d"].get(destino, {}).get("op", [])):
+            if v[1][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[6])).days > exterior.VALE:
+                continue
+            chaves = {(v[1][:10], False)} | ({(v[1][:10], True)} if v[3] == 0 else set())
+            if chaves - vistos:
+                mais.append(v)
+            vistos |= chaves
+        x["op"] = sorted(x["op"] + [v for v in mais if v not in x["op"]])
+
+
 def montar(pasta, saida, hoje):
     agora = _ler(pasta / "agora" / f"{saida}.json", None)
     if not agora:
@@ -167,18 +183,27 @@ def montar(pasta, saida, hoje):
     baixo = lambda destino, preco: destino in direto and preco < 0.9 * direto[destino]
     agora["opcoes"] = [v for v in sem_conexao_suspeita(agora["opcoes"]) if not vetada(v, vetos)]
     no_historico = escondidos | {(destino, ida[:7], preco) for (destino, ida, _), preco in vetos.items()}
-    destinos, grupos = {}, {}
+    destinos, grupos, com_preco = {}, {}, set()
     for v in sorted(agora["opcoes"], key=lambda v: v[1]):
         if v[2][:10] <= hoje.isoformat() or (hoje - date.fromisoformat(v[11])).days > VALE:
             continue
         noites = (date.fromisoformat(v[3][:10]) - date.fromisoformat(v[2][:10])).days
         grupo = v[0], v[2][:7], 0 if noites <= 4 else 1 if noites <= 6 else 2
         grupos[grupo] = grupos.get(grupo, 0) + 1
-        if grupos[grupo] > POR_GRUPO:
+        estranho = regras.estranho(v[1], agora["regua"].get(v[0], {}))
+        # além dos mais baratos, vai o menor de cada dia de ida (e o menor direto): o calendário e os filtros precisam dele
+        curta = grupo[2] == 0 and len(regras.dias_de_trabalho(v, saida)[0]) <= 1
+        dia = v[0], v[2][:10], grupo[2], curta, estranho
+        chaves = {(dia, False)} | ({(dia, True)} if v[9] == 0 else set())
+        novas = chaves - com_preco
+        com_preco |= chaves
+        if grupos[grupo] > POR_GRUPO and not novas:
             continue
-        destinos.setdefault(v[0], {"op": []})["op"].append(linha(v, saida, regras.estranho(v[1], agora["regua"].get(v[0], {}))))
+        destinos.setdefault(v[0], {"op": []})["op"].append(linha(v, saida, estranho))
     fer = []
-    for f, escolhidas in nos_feriados(agora["opcoes"], saida, hoje, agora["regua"]):
+    diretos = {f["d"]: e for f, e in nos_feriados([v for v in agora["opcoes"] if v[9] == 0], saida, hoje, agora["regua"])}
+
+    def no_feriado(escolhidas):
         linhas = []
         for v in escolhidas:
             nova = linha(v, saida)
@@ -186,7 +211,10 @@ def montar(pasta, saida, hoje):
             if nova not in op:  # a tela do destino precisa achar estas datas
                 op.append(nova)
             linhas.append([v[0], nova])
-        fer.append(f | {"op": linhas})
+        return linhas
+
+    for f, escolhidas in nos_feriados(agora["opcoes"], saida, hoje, agora["regua"]):
+        fer.append(f | {"op": no_feriado(escolhidas), "od": no_feriado(diretos.get(f["d"], []))})
     for codigo, d in destinos.items():
         r, dias = agora["regua"].get(codigo, {}), {}
         minimo = regras.piso(r)  # preço estranho não vira "já esteve melhor"
@@ -237,6 +265,7 @@ def main(pasta, site):
         print(f"{saida}: {len(texto) // 1024} KB, {len(dados['d'])} destinos, {len(dados['vivas'])} vivas, {len(dados['foi'])} passadas")
     fora = exterior.montar(pasta)
     if fora:
+        por_dia_fora(fora, pasta)
         (Path(site) / "dados" / "EXT.json").write_text(_json(fora), encoding="utf-8")
         print("Exterior:", ", ".join(f"{d} {x['op'][0][0]}" for d, x in fora["d"].items()))
     trechos.buscar(pasta)
