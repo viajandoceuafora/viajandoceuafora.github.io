@@ -7,18 +7,20 @@ companhia].
 import json
 import shutil
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from aberta import exterior, regras  # noqa: E402
 from nucleo.aeroportos import cidades  # noqa: E402
+from nucleo.fim_de_semana import feriados, folga  # noqa: E402
 from aberta.coletar import SAIDAS, _json, _ler  # noqa: E402
 
 LONGA = 8       # horas da decolagem ao pouso: não é oportunidade
 POR_GRUPO = 9   # preços por destino, mês e tipo de viagem
 PASSADAS = 150
+DESTINOS_FERIADO = 12
 VALE = 1        # dias: preço visto há mais tempo não vai para o site; serve só para a régua
 
 
@@ -51,6 +53,53 @@ def linha(v, saida, estranho=False):
     return [v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], faltas, festa, int(estranho), v[10]]
 
 
+def datas_de_feriado(saida, hoje):
+    """Os feriados até o fim do ano que vem, com os dias livres que cada um dá. Os de São Paulo só valem para quem sai de lá."""
+    ano = (hoje + timedelta(days=200)).year
+    dias = {d: n for a in range(hoje.year, ano + 1) for d, n in feriados(a).items() if hoje < d <= date(ano, 12, 31)}
+    saida_de = {"aniversário de São Paulo (só na capital)": ("SAO",), "9 de Julho (só no estado de SP)": ("SAO", "VCP")}
+    lista = []
+    for d, nome in sorted(dias.items()):
+        if saida not in saida_de.get(nome, (saida,)):
+            continue
+        nome = nome.split(" (")[0]
+        if lista and lista[-1]["n"] == nome:  # os dois dias do Carnaval
+            lista[-1]["dias"].append(d)
+            continue
+        lista.append({"n": nome, "dias": [d], "fac": "facultativo" in dias[d]})
+    for f in lista:
+        d = f["dias"][0]
+        sabado = d + timedelta(days={0: -2, 1: -3, 3: 2, 4: 1, 5: 0, 6: -1}.get(d.weekday(), 0))
+        livre = folga(sabado) if d.weekday() not in (2, 5, 6) else None
+        f["i"], f["f"] = (livre.inicio, livre.fim) if livre else (d, d)
+    return lista
+
+
+def nos_feriados(opcoes, saida, hoje, regua):
+    """O menor preço por destino em cada feriado, tirado de todos os preços frescos (antes do corte por mês)."""
+    um = timedelta(days=1)
+    frescas = [v for v in opcoes if v[2][:10] > hoje.isoformat() and (hoje - date.fromisoformat(v[11])).days <= VALE
+               and not longa(v) and not regras.estranho(v[1], regua.get(v[0], {}))]
+    saem = []
+    for f in datas_de_feriado(saida, hoje):
+        melhor = {}
+        for v in frescas:
+            ida, volta = date.fromisoformat(v[2][:10]), date.fromisoformat(v[3][:10])
+            if not (ida <= f["dias"][-1] and volta >= f["dias"][0]):
+                continue
+            if f["i"] != f["f"]:  # folga esticada: no máximo um dia para cada lado
+                if ida < f["i"] - um or volta > f["f"] + um:
+                    continue
+            elif (volta - ida).days > 4:
+                continue
+            chave = (len(regras.dias_de_trabalho(v, saida)[0]) > 1, v[1])
+            if v[0] not in melhor or chave < melhor[v[0]][0]:
+                melhor[v[0]] = chave, v
+        escolhidas = [v for _, v in sorted(melhor.values(), key=lambda x: x[0])][:DESTINOS_FERIADO]
+        saem.append(({"n": f["n"], "d": f["dias"][0].isoformat(), "i": f["i"].isoformat(), "f": f["f"].isoformat(), "fac": int(f["fac"])} | ({"d2": f["dias"][-1].isoformat()} if len(f["dias"]) > 1 else {}), escolhidas))
+    return saem
+
+
 def montar(pasta, saida, hoje):
     agora = _ler(pasta / "agora" / f"{saida}.json", None)
     if not agora:
@@ -66,6 +115,16 @@ def montar(pasta, saida, hoje):
         if grupos[grupo] > POR_GRUPO:
             continue
         destinos.setdefault(v[0], {"op": []})["op"].append(linha(v, saida, regras.estranho(v[1], agora["regua"].get(v[0], {}))))
+    fer = []
+    for f, escolhidas in nos_feriados(agora["opcoes"], saida, hoje, agora["regua"]):
+        linhas = []
+        for v in escolhidas:
+            nova = linha(v, saida)
+            op = destinos.setdefault(v[0], {"op": []})["op"]
+            if nova not in op:  # a tela do destino precisa achar estas datas
+                op.append(nova)
+            linhas.append([v[0], nova])
+        fer.append(f | {"op": linhas})
     for codigo, d in destinos.items():
         r, dias = agora["regua"].get(codigo, {}), {}
         minimo = regras.piso(r)  # preço estranho não vira "já esteve melhor"
@@ -92,7 +151,7 @@ def montar(pasta, saida, hoje):
             item |= {"c": agora["regua"][o["v"][0]].get("comum"), "b": limite}
         (vivas if s == "viva" else foi).append(item)
     dias = [dia for d in historico.values() for m in d.values() for dia in m]
-    return {"em": agora["em"], "desde": min(dias, default=None), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS]}
+    return {"em": agora["em"], "desde": min(dias, default=None), "d": destinos, "vivas": vivas, "foi": foi[:PASSADAS], "fer": fer}
 
 
 def main(pasta, site):
