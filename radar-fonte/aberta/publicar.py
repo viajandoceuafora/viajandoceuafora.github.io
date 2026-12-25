@@ -202,6 +202,10 @@ def main(pasta, site):
     pagina = (aqui / "index.html").read_text(encoding="utf-8").replace("__CIDADES__", json.dumps(nomes, ensure_ascii=False, separators=(",", ":")))
     (Path(site) / "index.html").write_text(pagina, encoding="utf-8")
     shutil.copytree(aqui, site, dirs_exist_ok=True, ignore=shutil.ignore_patterns("index.html"))
+    from ferramentas import fotos_faltando  # aqui dentro: a cópia pública não tem a pasta ferramentas
+    faltam = fotos_faltando.sem_foto(fotos_faltando.publicados(Path(site) / "dados"))
+    if faltam:  # não trava a publicação: a página põe o desenho com o nome
+        print(f"::warning::{len(faltam)} destinos sem foto: {' '.join(faltam)}")
     if not (Path(site) / "promocoes.json").exists():
         (Path(site) / "promocoes.json").write_text('{"promocoes":[]}', encoding="utf-8")
     return 0 if feitas else 1
