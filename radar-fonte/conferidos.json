@@ -1,28 +1,3 @@
 {
- "vetos": [
-  {
-   "saida": "SAO",
-   "destino": "CWB",
-   "ida": "2027-05-13",
-   "volta": "2027-05-20",
-   "preco": 352,
-   "data": "2026-12-29"
-  },
-  {
-   "saida": "SAO",
-   "destino": "BHZ",
-   "ida": "2027-04-09",
-   "volta": "2027-04-19",
-   "preco": 334,
-   "data": "2026-12-29"
-  },
-  {
-   "saida": "SAO",
-   "destino": "VIX",
-   "ida": "2027-03-12",
-   "volta": "2027-03-15",
-   "preco": 459,
-   "data": "2026-12-29"
-  }
- ]
+ "vetos": []
 }
